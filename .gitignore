@@ -1,0 +1,103 @@
+# ===== Secrets =====
+.env
+.env.*
+!.env.example
+
+# ===== Generated pipeline data =====
+# Project outputs (clips, images, voiceover, alignment, state DBs, logs) — 4 GB+
+output/
+# User-supplied scripts/voiceovers/images per topic
+input/
+# Mode B in-progress script holding pen (regenerated each run)
+script/
+# Shared CC0 asset library — regenerable via tools/build_assets.py
+assets/
+
+# ===== Media files (anywhere in repo) =====
+# Audio
+*.mp3
+*.wav
+*.m4a
+*.flac
+*.ogg
+*.aac
+*.wma
+*.opus
+
+# Video
+*.mp4
+*.mov
+*.mkv
+*.webm
+*.avi
+*.wmv
+*.flv
+*.m4v
+
+# Images
+*.png
+*.jpg
+*.jpeg
+*.gif
+*.bmp
+*.tif
+*.tiff
+*.webp
+*.ico
+*.heic
+*.psd
+
+# ===== Python =====
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+.venv/
+venv/
+env/
+ENV/
+.uv-cache/
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# ===== Pipeline state / databases =====
+*.db
+*.sqlite
+*.sqlite3
+pipeline_state.db
+pipeline.log
+api_costs.log
+
+# ===== Node / Frontend =====
+node_modules/
+frontend/node_modules/
+frontend/dist/
+frontend/.vite/
+frontend/tsconfig.tsbuildinfo
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# ===== IDE / Editor =====
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# ===== Claude / agent state =====
+.claude/
+
+# ===== Scratch / temp =====
+scratch_*.py
+*.tmp
+*.bak
+*.log

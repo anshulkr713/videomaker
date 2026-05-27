@@ -1,0 +1,241 @@
+SETUP (one-time, on the laptop with the GPU)
+=============================================
+
+1. Install Python 3.10+
+   https://www.python.org/downloads/
+
+2. Install ffmpeg and add it to PATH
+   Windows: download from https://www.gyan.dev/ffmpeg/builds/
+            extract, add the bin folder to PATH.
+   Verify : ffmpeg -version
+
+3. Create a virtual environment + install Python deps
+       python -m venv .venv
+       .venv\Scripts\activate          (Windows PowerShell)
+       pip install -r requirements.txt
+       (this installs depthflow + pyyaml for the optional manifest)
+
+3a. Install PyTorch MANUALLY before first DepthFlow run
+    (DepthFlow's auto-installer is buggy in some versions and crashes
+     with: AttributeError: type object 'SimpleTorch' has no attribute 'CUDA124'.
+     Pre-installing torch makes DepthFlow's auto-install step skip cleanly.)
+
+    CPU laptop (smaller, ~250 MB):
+       pip install torch torchvision
+
+    GPU laptop with NVIDIA + CUDA 12.x:
+       pip install torch torchvision --index-url https://download.pytorch.org/whl/cu121
+
+4. First-run check (optional)
+       depthflow --help
+       depthflow main --help
+
+
+USAGE — TWO MODES
+=================
+
+A. Single image -> single clip (clip.py)
+   For one-off renders, demos, the future video.toolspoon.com web UI.
+
+   Minimal:
+       python clip.py --image input\foo.png
+
+   Full:
+       python clip.py --image input\foo.png --shot push --look rajput \
+           --duration 8 --aspect 16:9 \
+           --text "हल्दीघाटी" --text-position bottom-left \
+           --sfx sword_clash --music war_bed --overlay light_leak \
+           --letterbox --vignette 0.6 --speed 1.0 --watermark \
+           --variations 4 --magic "warrior at dusk, dramatic"
+
+   Output: output\clips\<image_stem>_<shot>.mp4   (or --out path)
+
+B. Multi-image project (pipeline.py)
+   For 15-20 min documentaries with many images + voiceover.
+
+1. Drop AI-generated images into:
+       input\<project_name>\images\
+
+   Example:
+       input\rana_pratap\images\01_haldighati.png
+       input\rana_pratap\images\02_chetak.png
+       ...
+
+2. Run the pipeline:
+       python pipeline.py --project rana_pratap --look rajput --aspect 16:9
+       python pipeline.py --project ramayan     --look divine --aspect 9:16
+
+3. Output (drag clips into DaVinci, or open the FCPXML to auto-build a timeline):
+       output\<project>\clips\           numbered MP4 clips
+       output\<project>\preview_reel.mp4 all clips back-to-back (review only)
+       output\<project>\timeline.fcpxml  drag into DaVinci -> auto sequence
+
+
+CLI FLAGS — pipeline.py (multi-image projects)
+==============================================
+   --project       REQUIRED. folder name under input/
+   --look          rajput | divine | cinematic | mythic | bw | raw  (default: rajput)
+   --aspect        16:9 | 9:16 | 1:1 | 2.40:1                       (default: 16:9)
+   --clip-len      seconds per clip                                  (default: 8.0)
+   --fps           frames per second                                 (default: 30)
+   --depth-model   small | base | large  (DepthAnythingV2)           (default: base)
+                   small = fast/weak, base = CPU sweet spot, large = GPU only
+   --scale         multiplier on render dims (0.5 = half-res)        (default: 1.0)
+   --draft         shortcut: --scale 0.5 --fps 24 --depth-model small  (CPU iter)
+
+
+CLI FLAGS — clip.py (single image -> single clip)
+=================================================
+Core
+   --image         REQUIRED. path to source image
+   --shot          push | pull | drift | orbital | vertigo           (default: push)
+   --look          rajput | divine | cinematic | mythic | bw | raw   (default: rajput)
+   --duration      1..20 seconds                                     (default: 8)
+   --aspect        16:9 | 9:16 | 1:1 | 2.40:1                        (default: 16:9)
+   --quality       draft | final                                     (default: final)
+   --intensity     override shot intensity (0..3)
+   --depth         override shot focal depth (0..1)
+   --vignette      0..1 darken corners (default: per-look)
+Add-ons (each optional)
+   --text          single line to overlay (Hindi or English fine)
+   --text-position top-left | top-center | top-right
+                   center
+                   bottom-left | bottom-center | bottom-right
+   --text-font     stem in assets/fonts/  (auto if NotoSansDevanagari-Regular)
+   --text-size     pixels                                            (default: 64)
+   --text-color    hex color                                         (default: #FFFFFF)
+   --text-start    seconds                                           (default: 0.5)
+   --text-end      seconds                                           (default: duration)
+   --sfx           stem in assets/sfx/  (sword_clash, war_drum,
+                                         lightning, whoosh, om)
+   --sfx-at        offset in seconds                                 (default: 0)
+   --sfx-volume    0..1                                              (default: 0.9)
+   --music         stem in assets/music/ (war_bed, divine_bed)
+   --music-volume  0..1                                              (default: 0.18)
+   --overlay       stem in assets/overlays/ (light_leak, dust, grain)
+   --overlay-opacity 0..1                                            (default: 0.3)
+   --overlay-blend screen | add | overlay | lighten | softlight      (default: screen)
+   --letterbox     add 2.40:1 cinematic black bars
+   --speed         0.5 | 1.0 | 2.0  (output dur = duration/speed)    (default: 1.0)
+   --watermark     draw 'video.toolspoon.com' bottom-right (off by default)
+Extras
+   --variations N  cycle through N different shots on the same image
+   --preview-only  render a single PNG of the first frame, no parallax
+   --preset PATH   load CLI flags from JSON; later flags override
+   --save-preset PATH  dump final args after parsing
+   --magic "brief" Gemini Flash picks shot/look/etc from a one-liner
+                   needs GEMINI_API_KEY env var
+                   (free key: https://aistudio.google.com/apikey)
+
+
+CURATED ASSETS  (one-time setup)
+================================
+Run the asset builder once after cloning. It downloads CC0 fonts and a
+real sword-clash sample, then synthesizes placeholder SFX/BGM/overlays
+with ffmpeg so you have a working library out of the box:
+
+       python tools\build_assets.py
+
+What you get:
+   assets\fonts\        NotoSansDevanagari-Regular + Bold
+   assets\sfx\          sword_clash, war_drum, lightning, whoosh, om
+   assets\music\        war_bed, divine_bed (drone-style ambient)
+   assets\overlays\     light_leak, dust, grain  (synthesized MP4)
+
+The synth assets are PLACEHOLDERS — usable but generic. To upgrade any
+of them, just drop a real file in the same folder with the same stem
+(any extension: .wav .mp3 .ogg for audio; .mp4 .mov .webm for overlays).
+The pipeline resolves by stem, so your replacement gets picked up automatically.
+
+Recommended sources for real downloads (CC0 / royalty-free):
+   - pixabay.com/sound-effects/   (no attribution required)
+   - mixkit.co/free-stock-music/
+   - freesound.org  (filter for CC0)
+   - mixkit.co/free-stock-video/light-leak/  (overlays)
+
+
+PER-CLIP TEXT / SFX / OVERLAYS  (optional manifest)
+===================================================
+Drop a manifest.yaml inside the project folder and the pipeline will add
+text overlays, SFX, and light-leak/dust overlays per clip in one ffmpeg pass.
+
+   input/<project>/manifest.yaml          (optional)
+
+Reference asset is at:  input/_manifest.example.yaml
+Copy it next to your images, edit the clip keys to match your image stems.
+
+Asset folders (drop files here, reference by filename stem in manifest):
+   assets/fonts/      *.ttf, *.otf       (use NotoSansDevanagari for Hindi)
+   assets/sfx/        *.wav, *.mp3, *.ogg, *.flac, *.m4a
+   assets/overlays/   *.mp4, *.mov, *.webm   (light leaks, dust, lens flares)
+
+If only one font is in assets/fonts/, it's used as the default — no need
+to set 'font:' in the manifest. Otherwise specify font name per text item
+or under defaults.text.font.
+
+Free overlay packs that work well:
+   - search "free 4k film grain mp4"
+   - search "free light leak overlay"
+   - search "free dust particles overlay"
+Drop them in assets/overlays/ and reference by stem.
+
+Free SFX:
+   - freesound.org   (CC-licensed, search "sword clash", "war drum", etc.)
+   - drop into assets/sfx/, reference by stem.
+
+
+SHOT RECIPES (config.py -> SHOT_RECIPES)
+========================================
+Clips are NOT randomized. They cycle through a fixed ordered list so a long
+edit feels uniform. Default cycle:
+
+   slow_push -> slow_pull -> drift -> slow_push -> slow_pull -> drift -> vertigo -> ...
+
+Every 7th clip is a 'vertigo' (true perspective zoom) to break monotony.
+Tune intensity / focal depth / pacing in config.py.
+
+
+CPU-ONLY LAPTOP TIPS
+====================
+- Works on integrated GPU; just slower than dedicated GPU.
+- Use --draft for fast iteration:
+       python pipeline.py --project test --look rajput --aspect 16:9 --draft
+- Re-run without --draft for the final render once you're happy with the look.
+- First run downloads the depth model (~100 MB). Needs internet once.
+- Smoke-test with 1-2 images first before scaling to full project.
+
+
+LOOKS  (edit / add in config.py)
+================================
+   raw        no grading at all — feed your DaVinci pipeline
+   rajput     warm sepia (assumes already-graded source)
+   divine     golden bloom, soft contrast, gentle haze
+   cinematic  teal-orange contrast
+   mythic     B&W with subtle warm highlights
+   bw         pure black & white, slightly punchy
+
+Vignette is now a separate slider (0..1) — see --vignette / config.LOOK_DEFAULT_VIGNETTE.
+
+
+IMAGE TIPS
+==========
+- Generate at the target aspect for best framing:
+    16:9  ->  1920x1080 or 16:9 ratio AI images
+    9:16  ->  1080x1920 or 9:16 ratio AI images
+- Off-aspect images will be center-fitted with black pillarbox / letterbox.
+- More compositional depth (clear foreground + background) gives stronger parallax.
+
+
+TROUBLESHOOTING
+===============
+- "depthflow not found"  ->  pip install depthflow (re-activate venv first)
+- "SimpleTorch has no attribute 'CUDA124'" / DepthFlow crashes installing torch
+   ->  install torch manually first (see step 3a above), then re-run.
+- UnicodeEncodeError 'charmap' on │ (DepthFlow logger spam)
+   ->  pipeline.py already sets PYTHONIOENCODING=utf-8.
+       If it still happens, run in PowerShell:  $env:PYTHONIOENCODING = "utf-8"
+       Or switch console to UTF-8 once per session: chcp 65001
+- DepthFlow CLI flag error -> flags vary slightly between versions.
+   Run `depthflow main --help` and adjust the cmd in parallax.py.
+- ffmpeg crash on filtergraph -> open config.py and simplify the look filter.
+- 4 GB VRAM tight on big images -> resize source images to <= 2048 px before running.

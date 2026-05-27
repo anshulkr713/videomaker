@@ -1,0 +1,87 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color-scheme: dark;
+}
+
+html, body, #root {
+  height: 100%;
+}
+
+body {
+  font-family: "Inter", system-ui, sans-serif;
+  background:
+    radial-gradient(1200px 600px at 80% -10%, rgba(200, 150, 91, 0.10), transparent 60%),
+    radial-gradient(900px 500px at -10% 110%, rgba(80, 60, 40, 0.18), transparent 60%),
+    #0A0908;
+  background-attachment: fixed;
+}
+
+/* Slim, friendly scrollbars in the side panels. */
+.scrollbar-thin::-webkit-scrollbar { width: 8px; height: 8px; }
+.scrollbar-thin::-webkit-scrollbar-track { background: transparent; }
+.scrollbar-thin::-webkit-scrollbar-thumb {
+  background: rgba(200, 150, 91, 0.18);
+  border-radius: 4px;
+}
+.scrollbar-thin::-webkit-scrollbar-thumb:hover {
+  background: rgba(200, 150, 91, 0.32);
+}
+
+/* Range slider — accent thumb, dark track. */
+input[type="range"] {
+  -webkit-appearance: none;
+  appearance: none;
+  background: transparent;
+  height: 24px;
+  width: 100%;
+}
+input[type="range"]::-webkit-slider-runnable-track {
+  height: 4px;
+  background: rgba(245, 222, 179, 0.12);
+  border-radius: 999px;
+}
+input[type="range"]::-moz-range-track {
+  height: 4px;
+  background: rgba(245, 222, 179, 0.12);
+  border-radius: 999px;
+}
+input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  height: 16px;
+  width: 16px;
+  border-radius: 999px;
+  background: #C8965B;
+  margin-top: -6px;
+  box-shadow: 0 0 0 4px rgba(200, 150, 91, 0.18);
+  cursor: pointer;
+  transition: box-shadow .15s ease;
+}
+input[type="range"]::-webkit-slider-thumb:hover {
+  box-shadow: 0 0 0 6px rgba(200, 150, 91, 0.28);
+}
+input[type="range"]::-moz-range-thumb {
+  height: 16px;
+  width: 16px;
+  border-radius: 999px;
+  background: #C8965B;
+  border: none;
+  box-shadow: 0 0 0 4px rgba(200, 150, 91, 0.18);
+  cursor: pointer;
+}
+
+/* Focus rings. */
+*:focus-visible {
+  outline: 2px solid #C8965B;
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+
+/* Spinning loader bead. */
+@keyframes pulse-soft {
+  0%, 100% { opacity: 0.6; transform: scale(1); }
+  50%      { opacity: 1.0; transform: scale(1.08); }
+}
+.animate-pulse-soft { animation: pulse-soft 1.4s ease-in-out infinite; }

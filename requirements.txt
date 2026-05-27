@@ -1,0 +1,30 @@
+depthflow>=0.8
+pyyaml>=6.0
+Pillow>=10.0
+tqdm>=4.60
+
+# LangGraph + Gemini
+langgraph>=0.4
+langgraph-checkpoint-sqlite>=2.0
+google-genai>=1.0
+python-dotenv>=1.0
+sarvamai>=0.1.0
+
+# WhisperX (audio alignment)
+whisperx>=3.1
+
+# Audio asset fetching (optional — for auto-download of SFX/BGM)
+# pip install git+https://github.com/MTG/freesound-python
+
+# Markdown parsing
+python-frontmatter>=1.0
+
+# Fuzzy text matching (for WhisperX alignment)
+rapidfuzz>=3.0
+
+# HuggingFace optimization
+hf_xet
+huggingface_hub[hf_xet]
+
+# Desktop UI Tools
+PySide6>=6.0

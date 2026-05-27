@@ -1,0 +1,4 @@
+# Backend deps used during local Modal CLI work.
+# The Modal IMAGE itself installs its own deps via modal_app.py — this file
+# is only what the LOCAL machine needs to run `modal deploy`.
+modal>=0.66
